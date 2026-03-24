@@ -31,49 +31,45 @@ import hw01.solver.SolverCodeBreaker;
  */
 public class Board {
 
-    /**
-     * The current scoring pegs.
-     */
+    /** Default maximum number of guesses allowed per game */
+    private static final int MAX_GUESSES = 12;
+
+    /** The current scoring pegs. */
     private String currentScoringPegs;
 
-    /**
-     * The number of remaining guesses.
-     */
-    int remainingGuesses;
+    /** The number of remaining guesses. */
+    private int remainingGuesses;
 
-    /**
-     * The secret code.
-     */
+    /** The current guess. */
     private String guessPegs;
 
     /**
-     * The constructor for the Board class.
-     * It initializes the current guess pegs, current scoring pegs, and the number of remaining guesses.
+     * Constructs a new Board with default values.
      */
     public Board() {
         currentScoringPegs = "";
-        remainingGuesses = 12;
+        remainingGuesses = MAX_GUESSES;
     }
 
     /**
-     * Clear the board.
+     * Clears the board to its initial state.
      */
     public void clearBoard() {
         currentScoringPegs = "";
-        remainingGuesses = 12;
+        remainingGuesses = MAX_GUESSES;
     }
 
     /**
-     * Set the guess pegs.
-     * @param guessPegs
+     * Sets the current guess pegs.
+     * @param guessPegs the current guess
      */
     public void setGuessPegs(String guessPegs) {
         this.guessPegs = guessPegs;
     }
 
     /**
-     * Place the scoring pegs.
-     * @param scoringPegs
+     * Places the scoring pegs and decrements remaining guesses.
+     * @param scoringPegs the scoring result
      */
     public void placeScoringPegs(String scoringPegs) {
         currentScoringPegs = scoringPegs;
@@ -81,31 +77,35 @@ public class Board {
     }
 
     /**
-     * Display the welcome message.
+     * Displays the welcome message.
      */
     public void displayWelcomeMessage() {
         System.out.println("Welcome to Mastermind!");
-        System.out.println("Guess my code, using numbers between 1 and 6. You have " + remainingGuesses + " guesses.");
+        System.out.println("Guess my code, using numbers between 1 and 6. You have " 
+            + remainingGuesses + " guesses.");
     }
 
     /**
-     * Display the board.
+     * Displays the current board state.
      */
     public void displayBoard() {
-        System.out.println(guessPegs + " --> " + currentScoringPegs + " Try again. " + remainingGuesses + " guesses left.");
+        System.out.println(guessPegs + " --> " + currentScoringPegs 
+            + " Try again. " + remainingGuesses + " guesses left.");
     }
 
     /**
-     * Display the winning message.
-     * @param moves
+     * Displays the winning message.
+     * @param moves the number of moves taken to win
      */
     public void displayWinningMessage(int moves) {
-        System.out.println(guessPegs + " --> " + currentScoringPegs + " YOU WON! You guessed the code in " + moves + " moves!");
+        System.out.println(guessPegs + " --> " + currentScoringPegs 
+            + " YOU WON! You guessed the code in " + moves + " moves!");
         System.out.print("Would you like to play again? [Y/N]: ");
     }
 
     /**
-     * Display the losing message.
+     * Displays the losing message.
+     * @param secretCode the secret code that was not guessed
      */
     public void displayLosingMessage(String secretCode) {
         System.out.println("You lost! The code was " + secretCode + "!");
@@ -113,23 +113,24 @@ public class Board {
     }
 
     /**
-     * Display the goodbye message.
+     * Displays the goodbye message.
      */
     public void displayGoodbyeMessage() {
         System.out.println("Goodbye!");
     }
 
     /**
-     * Get the remaining guesses.
+     * Gets the number of remaining guesses.
+     * @return the number of remaining guesses
      */
     public int getRemainingGuesses() {
         return remainingGuesses;
     }
 
     /**
-     * Display the simulation statistics message
-     * @param numGames Number of games run
-     * @param solver Any solving algorithm
+     * Displays the simulation statistics message.
+     * @param numGames number of games run
+     * @param solver the solver algorithm used
      */
     public void displaySimulationMessage(int numGames, SolverCodeBreaker solver) {
         System.out.println("RESULTS");
