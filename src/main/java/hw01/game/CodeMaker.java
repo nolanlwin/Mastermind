@@ -37,10 +37,17 @@ public class CodeMaker {
      */
     private String currentGuess;
 
-    /**
-     * The random object used to generate the secret code
-     */
-    private Random rand = new Random();
+    /** The random object used to generate the secret code. */
+    private final Random rand = new Random();
+
+    /** Default code length for the game. */
+    public static final int CODE_LENGTH = 4;
+
+    /** Minimum peg value (inclusive). */
+    public static final int MIN_PEG_VALUE = 1;
+
+    /** Maximum peg value (inclusive). */
+    public static final int MAX_PEG_VALUE = 6;
 
     /**
      * Default constructor for codemaker
@@ -51,140 +58,128 @@ public class CodeMaker {
     }
 
     /**
-     * Generates and sets the secret code
-     * @return The secret code in a string form
+     * Generates and sets a random secret code with CODE_LENGTH digits.
+     * Each digit is between MIN_PEG_VALUE and MAX_PEG_VALUE (inclusive).
      */
     public void generateCode() {
-        int peg1 = rand.nextInt(5) + 1;
-        int peg2 = rand.nextInt(5) + 1;
-        int peg3 = rand.nextInt(5) + 1;
-        int peg4 = rand.nextInt(5) + 1;
-        String res = "" + peg1 + peg2 + peg3 + peg4;
-        this.setSecretCode(res);
+        StringBuilder code = new StringBuilder(CODE_LENGTH);
+        for (int i = 0; i < CODE_LENGTH; i++) {
+            code.append(rand.nextInt(MAX_PEG_VALUE - MIN_PEG_VALUE + 1) + MIN_PEG_VALUE);
+        }
+        setSecretCode(code.toString());
     }
 
     /**
-     * Checks the current guess by comparing it to the secret code
-     * @return a boolean value
+     * Checks if the current guess matches the secret code.
+     * @return true if the guess is correct, false otherwise
      */
     public boolean checkGuess() {
-        if (this.getCurrentGuess().equalsIgnoreCase(this.getSecretCode())) {
-            return true;
-        } else {
-            return false;
-        }
+        return currentGuess.equalsIgnoreCase(secretCode);
     }
 
     /**
-     * Compares the guess to the secret code to generate a message showing number of pegs that are the right "color" and
-     * the number of pegs that are in the right position
-     * @return a String message that shows the scoring peg
+     * Evaluates the scoring pegs by comparing the current guess to the secret code.
+     * @return a string representing the scoring pegs:
+     *         '*' for correct position and color,
+     *         '+' for correct color but wrong position,
+     *         '-' for incorrect color
      */
     public String evaluateScoringPegs() {
-        String[] guessStrArr = this.currentGuess.split("(?!^)");
-        String[] codeStrArr = this.secretCode.split("(?!^)");
-        String scorePegMessage = "";
+        String[] guessStrArr = currentGuess.split("(?!^)");
+        String[] codeStrArr = secretCode.split("(?!^)");
+        StringBuilder scorePegMessage = new StringBuilder();
 
         int corrPosCorrNum = getCorrPosCorrNum(guessStrArr, codeStrArr);
-
         int corrNumNotPos = getCorrNumNotPos(guessStrArr, codeStrArr, corrPosCorrNum);
 
         // Constructing the Scoring Peg Message
         for (int i = 0; i < corrPosCorrNum; i++) {
-            scorePegMessage += "*";
+            scorePegMessage.append("*");
         }
         for (int i = 0; i < corrNumNotPos; i++) {
-            scorePegMessage += "+";
+            scorePegMessage.append("+");
         }
-        for (int i = 0; i < 4 - (corrPosCorrNum + corrNumNotPos); i++) {
-            scorePegMessage += "-";
+        for (int i = 0; i < CODE_LENGTH - (corrPosCorrNum + corrNumNotPos); i++) {
+            scorePegMessage.append("-");
         }
-        return scorePegMessage;
+        return scorePegMessage.toString();
     }
 
     /**
-     * Returns the number of pegs that are in the correct position and number/color
-     * @param guessStrArr The array containing the guess string's characters
-     * @param codeStrArr The array containing the code string's characters
-     * @return The number of pegs that are in the correct position and number/color
+     * Returns the number of pegs that are in the correct position and color.
+     * @param guessStrArr array containing the guess string's characters
+     * @param codeStrArr array containing the code string's characters
+     * @return the number of pegs that are in the correct position and color
      */
     public static int getCorrPosCorrNum(String[] guessStrArr, String[] codeStrArr) {
-        // Tracking number of pegs that are the right color and in the right position
         int corrPosCorrNum = 0;
         for (int i = 0; i < guessStrArr.length; i++) {
             if (guessStrArr[i].equals(codeStrArr[i])) {
-                corrPosCorrNum += 1;
+                corrPosCorrNum++;
             }
         }
         return corrPosCorrNum;
     }
 
     /**
-     * Returns the number of pegs that are the correct number/color
-     * @param guessStrArr The array containing the guess string's characters
-     * @param codeStrArr The array containing the code string's characters
-     * @param corrPosCorrNum The number of pegs that are in the correct position and number/color
-     * @return The number of pegs that are the correct number/color
+     * Returns the number of pegs that are the correct color but not in the correct position.
+     * @param guessStrArr array containing the guess string's characters
+     * @param codeStrArr array containing the code string's characters
+     * @param corrPosCorrNum the number of pegs in the correct position and color
+     * @return the number of pegs that are the correct color but wrong position
      */
     public static int getCorrNumNotPos(String[] guessStrArr, String[] codeStrArr, int corrPosCorrNum) {
-        // Tracking number of pegs that are right color but in the wrong position
-        int corrNumNotPos = 0;
-        // Initializing the hashmap for the guess
-        HashMap<String, Integer> guessHashmap = new HashMap<String, Integer>();
+        // Count frequency of each character in guess
+        HashMap<String, Integer> guessHashMap = new HashMap<>();
         for (String ch : guessStrArr) {
-            if (guessHashmap.containsKey(ch)) {
-                guessHashmap.put(ch, guessHashmap.get(ch) + 1);
-            } else {
-                guessHashmap.put(ch, 1);
-            }
+            guessHashMap.put(ch, guessHashMap.getOrDefault(ch, 0) + 1);
         }
-        // Initializing the hashmap for the code
-        HashMap<String, Integer> codeHashmap = new HashMap<String, Integer>();
+
+        // Count frequency of each character in code
+        HashMap<String, Integer> codeHashMap = new HashMap<>();
         for (String ch : codeStrArr) {
-            if (codeHashmap.containsKey(ch)) {
-                codeHashmap.put(ch, codeHashmap.get(ch) + 1);
-            } else {
-                codeHashmap.put(ch, 1);
+            codeHashMap.put(ch, codeHashMap.getOrDefault(ch, 0) + 1);
+        }
+
+        // Find total matching pegs (correct color regardless of position)
+        int totalMatches = 0;
+        for (String ch : codeHashMap.keySet()) {
+            if (guessHashMap.containsKey(ch)) {
+                totalMatches += Math.min(codeHashMap.get(ch), guessHashMap.get(ch));
             }
         }
-        // Checking for common keys (common pegs) and finding the minimum number of common pegs
-        for (String ch : codeHashmap.keySet()) {
-            if (guessHashmap.containsKey(ch)) {
-                corrNumNotPos += Math.min(codeHashmap.get(ch), guessHashmap.get(ch));
-            }
-        }
-        // Need to take into account pegs that are in correct position and number to not double count
-        corrNumNotPos -= corrPosCorrNum;
-        return corrNumNotPos;
+
+        // Subtract pegs already counted as correct position and color
+        return totalMatches - corrPosCorrNum;
     }
 
     /**
-     * Getter for the secret code
-     * @return The secret code
+     * Gets the secret code.
+     * @return the secret code
      */
     public String getSecretCode() {
         return secretCode;
     }
 
     /**
-     * Setter for the secret code
-     * @param secretCode The secret code
+     * Sets the secret code.
+     * @param secretCode the new secret code
      */
     public void setSecretCode(String secretCode) {
         this.secretCode = secretCode;
     }
 
     /**
-     * Getter for the current guess
-     * @return The current guess
+     * Gets the current guess.
+     * @return the current guess
      */
     public String getCurrentGuess() {
         return currentGuess;
     }
 
     /**
-     * Setter for the current guess
-     * @param currentGuess The current guess
+     * Sets the current guess.
+     * @param currentGuess the new current guess
      */
     public void setCurrentGuess(String currentGuess) {
         this.currentGuess = currentGuess;

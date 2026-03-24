@@ -22,11 +22,12 @@ package hw01.game;
 import hw01.solver.DFSSolver;
 import hw01.solver.MinimaxSolver;
 import hw01.solver.RandomSolver;
+import hw01.solver.SolverCodeBreaker;
 
 import java.util.Scanner;
 
 /**
- * An enum that represents the state of the game
+ * An enum that represents the state of the game.
  */
 enum GameState {
     NOT_READY,
@@ -37,41 +38,25 @@ enum GameState {
 }
 
 /**
- * A class that manages the game
+ * Manages the Mastermind game flow for different playing modes including
+ * user play and various solver algorithms (minimax, random, DFS).
  */
 public class GameManager {
-    /**
-     * A GameState property that determines the current state of the game
-     */
+
+    /** The current game state. */
     private GameState state;
 
-    /**
-     * A Board property that represents the board of the game
-     */
+    /** The game board. */
     private Board board;
 
-    /**
-     * A CodeMaker property that represents the codemaker of the game
-     */
+    /** The code maker that generates and evaluates codes. */
     private CodeMaker codemaker;
 
-    /**
-     * A specialized CodeMaker property for the minimax algorithm
-     */
-    private CodeMaker minimaxcodemaker;
+    /** The user code breaker for interactive play. */
+    private UserCodeBreaker userCodeBreaker;
 
     /**
-     * A specialized CodeMaker property for the DFS algorithm
-     */
-    private CodeMaker dfscodemaker;
-
-    /**
-     * A UserCodeBreaker property that represents the user of the game
-     */
-    private UserCodeBreaker usercodebreaker;
-
-    /**
-     * A GameManager class constructor that initializes the state as NOT_READY
+     * Constructs a new GameManager with initial state NOT_READY.
      */
     public GameManager() {
         this.state = GameState.NOT_READY;

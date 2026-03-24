@@ -23,22 +23,35 @@
 
 package hw01.game;
 
-import java.util.Scanner;
-
 /**
- * The abstract class that represents the code breaker.
+ * The abstract base class that represents a code breaker in the Mastermind game.
+ * All code breaker implementations (user or solver) extend this class.
  */
 public abstract class CodeBreaker {
 
-     /**
-     * The guess code from a user.
-     */
-    private String guessPegs;
+    /** The current guess code. */
+    protected String guessPegs;
 
     /**
-     * The constructor for the CodeBreaker class.
+     * Constructs a new CodeBreaker with an empty guess.
      */
     public CodeBreaker() {
         guessPegs = "";
+    }
+
+    /**
+     * Gets the current guess pegs.
+     * @return the current guess as a string
+     */
+    public String getGuessPegs() {
+        return guessPegs;
+    }
+
+    /**
+     * Sets the current guess pegs.
+     * @param guessPegs the new guess
+     */
+    public void setGuessPegs(String guessPegs) {
+        this.guessPegs = guessPegs;
     }
 }
